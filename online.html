@@ -48,19 +48,34 @@ h1{margin:4px 0 12px;font-size:28px;font-weight:900;letter-spacing:.08em;color:#
 p small{color:#cfe6dd}
 #c button.card.sr{border-color:#ffd23f;box-shadow:0 0 0 2px #fff,0 0 16px 4px #ffd23f}
 #c input{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px;border-radius:10px;border:2px solid #d9b94a;background:#fff;color:#17335c}
+.standings{width:100%;overflow-x:auto}
+.standings table{width:100%;border-collapse:collapse;background:#fff;color:#17335c;font-size:12px;white-space:nowrap}
+.standings th{background:#17335c;color:#ffd23f}
+.standings th,.standings td{border:1px solid #b9d3e8;padding:5px 4px;text-align:center}
+.standings tr:nth-child(2) td{background:#fff1b8;font-weight:700}
 #help{margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff1b8;color:#17335c;font-size:13px;text-align:left}#help:empty{display:none}
 .fig{width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-weight:900;text-align:center}
 .fig div{width:100%}
 .pc{display:inline-block;min-width:54px;padding:10px 6px;border-radius:10px;border:3px solid #d9b94a;background:#fff7e0;color:#17335c;font-size:13px}
 .pc b{font-size:24px}.pc.win{background:#ffd23f}.pc.it{background:#d9c6f7}.pc.dk{background:#2b5596;color:#fff;box-shadow:4px 4px 0 #9bb4d4}
 .ar{color:#ffd23f;font-size:18px}
+.cup{width:100%;display:flex;gap:6px;overflow-x:auto;text-align:center}
+.cup .col{flex:1 0 76px;display:flex;flex-direction:column;justify-content:space-around;gap:8px}
+.cup h4{margin:0;color:#ffd23f;font-size:12px}
+.cup .m{border:2px solid #b9d3e8;border-radius:8px;overflow:hidden;background:#fff;color:#17335c;font-size:12px}
+.cup .m.now{border-color:#ff6a4d;box-shadow:0 0 0 3px #ff6a4d}
+.cup p{margin:0;padding:5px 3px;overflow-wrap:anywhere;border-bottom:1px solid #b9d3e8}
+.cup p:last-child{border:0}.cup p.w{background:#ffd23f;font-weight:900}.cup p.l,.cup p.bye{color:#8a97a8}
 .board{width:100%;display:flex;flex-direction:column;gap:8px}
 .board .row1{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:#fff;color:#17335c;border:3px solid #b9d3e8;text-align:left}
 .board .row1.win{background:#ffd23f;border-color:#fff;box-shadow:0 0 12px #ffd23f}
 .board b,.board span,.board small{display:block}.board span{font-weight:700}.board small{font-size:11px}
 .board strong{font-size:38px;line-height:1}
+.standings h4{margin:4px 0;color:#ffd23f}
+[hidden],#time{display:none!important}
+#w{font-weight:900;text-align:center}#w:empty{display:none}
 </style></head><body><main>
-<h1>曲カードバトル</h1><div id="info"></div><h2 id="t" style="font-size:19px;min-height:0"></h2><div id="time" role="timer" style="font-size:22px;font-weight:700"></div><p id="help"></p><div id="c"></div>
+<h1>曲カードバトル</h1><div id="info"></div><h2 id="t" style="font-size:19px;min-height:0"></h2><div id="time" role="timer" style="font-size:22px;font-weight:700"></div><p id="w"></p><p id="help"></p><div id="c"></div>
 <p><small>非公式のファン向けゲームです。対象はオリジナルアルバム18作と、スペシャルアルバム3作（花鳥風月+・色色衣・おるたな）です。花鳥風月+の発売順は、元の『花鳥風月』（1999年）として扱います。</small></p></main><script>
 const A=`スピッツ|ニノウデの世界/海とピンク/ビー玉/五千光年の夢/月に帰る/テレビ/タンポポ/死神の岬へ/トンビ飛べなかった/夏の魔物/うめぼし/ヒバリのこころ
 名前をつけてやる|ウサギのバイク/日曜日/名前をつけてやる/鈴虫を飼う/ミーコとギター/プール/胸に咲いた黄色い花/待ちあわせ/あわ/恋のうた/魔女旅に出る
@@ -86,7 +101,7 @@ kettle|ちっちゃな無敵/サプール/見知らぬ糸/夢でも会おうね/
 const $=i=>document.getElementById(i),mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 const R=[['曲順が後ろほど強い',c=>c.n],['曲順が前ほど強い',c=>18-c.n],['アルバムが新しいほど強い',c=>c.i+1],['アルバムが古いほど強い',c=>A.length-c.i],['曲名が長いほど強い',c=>[...c.s].length],['曲の長さ（再生時間）が長いほど強い',c=>LEN[c.s]],['曲名が短いほど強い',c=>20-[...c.s].length],['曲名の漢字が多いほど強い',c=>(c.s.match(/\p{Script=Han}/gu)||[]).length],['曲名のひらがなが多いほど強い',c=>(c.s.match(/\p{Script=Hiragana}/gu)||[]).length],['曲名のカタカナが多いほど強い',c=>(c.s.match(/[ァ-ヺー]/g)||[]).length]];
 let P,N,rules,r,clock,set,sd;
-const LIMIT=60;
+const LIMIT=1e9;
 let SETS=3,names=[];
 const LEN={};
 [['ハチミツ',[185,237,265,219,261,183,312,260,263,208,196]],['ひみつスタジオ',[221,216,248,212,271,275,199,237,261,205,215,226,219]],['見っけ',[189,205,252,270,229,173,188,247,227,287,240,182]],['醒めない',[240,270,230,243,250,214,197,249,236,196,269,185,187,140]],['kettle',[229,213,252,210,211,192,227,247,237,228,214,230,181]],['小さな生き物',[252,203,213,244,184,254,214,172,249,177,205,209,286]],['とげまる',[287,198,227,209,246,331,194,223,234,229,260,270,174,304]],['さざなみCD',[198,236,260,241,272,289,189,259,243,217,227,287,216]],['スーベニア',[282,300,315,232,217,313,258,240,297,181,215,259,278]],['三日月ロック',[305,208,219,264,304,214,289,180,241,262,260,230,238]],['ハヤブサ',[116,182,180,239,384,201,256,157,253,222,196,229,194,233]],['フェイクファー',[89,209,244,312,161,326,223,223,322,275,214,205]],['インディゴ地平線',[110,249,261,288,195,223,254,230,251,217,207,260]],['スピッツ',[271,218,282,162,265,247,309,223,211,191,216,291]],['名前をつけてやる',[208,156,224,287,166,232,204,178,271,160,239]],['惑星のかけら',[325,280,188,217,193,343,299,184,370,276,176]],['Crispy!',[186,249,285,302,246,267,326,245,208,319]],['空の飛び方',[206,225,269,268,299,202,279,183,252,279,325]],['花鳥風月+',[311,182,259,211,244,298,268,222,261,204,315,291,261,279,167,233,292]],['色色衣',[251,140,228,241,247,178,291,187,210,156,215,166,277,260]],['おるたな',[228,201,192,202,253,267,317,272,241,239,185,202,202,188]]].forEach(([a,t])=>A.find(d=>d.a===a).s.forEach((s,i)=>LEN[s]=t[i]));
@@ -138,16 +153,15 @@ const rare=(a,b)=>a.map(c=>[Math.random()**(1/(SINGLE.has(c.s)?(b?0.6:0.35):1)),
 const sure=(q,c,ok,back)=>ui(q,[[c,null],['✔ 決定',ok],['戻る',back]]);
 function details(i,back){ui(`${N[i]}が引いたカードの詳細`,[['戻る',back]]);
  $('c').prepend(...P[i].hand.map(c=>{const b=mk(c);face(b,c,true);return b}))}
-
-const DB_URL='https://spitz-battle-default-rtdb.firebaseio.com';
-const ON=ITEMS.filter(i=>!i.peek&&!i.extra&&i.t!=='逆転の一手');
 const HINTS=[
  [/アイテムカードを引こう/,'山札を押して引きます。倍率アイテムは1回の勝負で1枚使えます。'],
  [/の手札/,'引き直しは曲とアイテムを合わせて2枚まで。よければ「手札を確定」を押します。'],
  [/の番|アイテム（任意）/,'お題を読む→使うならアイテムを先に押す→曲を押して「決定」。強さが大きい人の勝ちです。'],
  [/おかわりカードの使い方/,'追加するとカードは残り、次の勝負以降に倍率として使えます。'],
- [/試合形式/,'リーグ戦は総当たりを何節もくり返し、勝点（勝ち3・引き分け1）で順位を決めます。'],
- [/第何節/,'1節で全員が1回ずつ対戦します。人数が多いほど時間がかかります。'],
+ [/試合形式/,'リーグ戦は1節に1試合ずつ総当たりで進め、勝点（勝ち3・引き分け1）で順位を決めます。トーナメントは負けたら終わりの勝ち抜き戦です。'],
+ [/グループリーグ/,'4人1組の総当たり。勝ち3点・引き分け1点で、順位は勝点→得失点→得点（同じなら抽選）。上位2人が決勝トーナメントへ。'],
+ [/組み合わせ/,'赤枠の試合を行います。同点はサドンデス、それでも同点なら抽選です。'],
+ [/同じ相手と何回/,'1節で各自が1試合します。節数は「人数−1」×回数（奇数の人数なら「人数」×回数で、毎節1人が休み）です。'],
  [/何セット/,'1セットは5回勝負です。'],
  [/順位表/,'順位は勝点→得失点差→得点の順で決まります。'],
  [/サドンデス！/,'1位で並んだ人だけで、曲3枚とアイテム1枚を引いて1回勝負します。']];
@@ -157,6 +171,15 @@ const PAGES=['① 目的：曲カードを出し合い、お題に合うほう�
  '③ お題：曲順、アルバムの新しさ、再生時間、曲名の長さや文字の種類などから出ます。',
  '④ 強さ：シングル曲は1.5倍。アイテムカードの倍率も重なります。',
  '⑤ 勝負：使うアイテムを選んでから曲を押して「決定」。1セットは5回で、1回勝つと1点です。'];
+const box=(t,c)=>`<span class="pc ${c||''}">${t}</span>`,arr='<span class="ar">➡</span>';
+const PICS=[
+ box('🎵曲A<br><b>7</b>','win')+'<span class="ar">VS</span>'+box('🎵曲B<br><b>3</b>')+'<div>大きい方の勝ち → 1点🏆</div>',
+ box('🂠<br>山札','dk')+arr+box('🎵<br>×5')+'＋'+box('✨<br>×3','it')+'<div>🔄 引き直しは合わせて2枚</div>',
+ ['🔢 曲順','📅 新しさ','⏱ 再生時間','🔤 曲名の長さ・文字'].map(t=>box(t,'it')).join('')+'<div>お題は毎回かわる</div>',
+ box('曲の強さ<br><b>4</b>')+'×'+box('⭐シングル<br><b>1.5</b>','win')+'×'+box('✨アイテム<br><b>2</b>','it')+'＝'+box('<b>12</b>','win'),
+ ['👀<br>お題を見る','✨<br>アイテム','🎵<br>曲を選ぶ','✅<br>決定'].map(t=>box(t)).join(arr)+'<div>1勝につき1点</div>'];
+const figure=p=>{const d=document.createElement('div');d.className='fig';d.innerHTML=PICS[p];$('c').prepend(d)};
+function tutorial(p){ui(PAGES[p],[...(p<PAGES.length-1?[['次へ',()=>tutorial(p+1)]]:[]),['← 戻る',p?()=>tutorial(p-1):menu],['最初の画面へ',menu]]);figure(p)}
 const LOG='spitz-history';
 const readLog=()=>{try{return JSON.parse(localStorage.getItem(LOG))||[]}catch(e){return []}};
 const logResult=text=>{try{localStorage.setItem(LOG,JSON.stringify([{d:new Date().toLocaleString('ja-JP'),text},...readLog()].slice(0,50)))}catch(e){}};
@@ -166,78 +189,212 @@ function board(rows){const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&l
   if(SINGLE.has(o.c.s))parts.push('×1.5 ⭐シングル');if(o.item)parts.push(`×${o.item.m} ✨${o.item.t}`);if(o.on)parts.push(time?'+30 ⚡':'+3 ⚡');
   return `<div class="row1${win?' win':''}"><div><b>${win?'🏆 ':''}${e(name)}</b><span>${e(o.c.s)}</span><small>${parts.join('　')}</small></div><strong>${v}</strong></div>`}).join('');
  return d}
-function history_(back){const l=readLog();show(l.length?'過去の戦績（新しい順・50件まで）\n\n'+l.map(x=>`${x.d}\n${x.text}`).join('\n\n'):'まだ戦績はありません',[btn('← 戻る',back)])}
-let room,my,timer;
-const box=(t,c)=>`<span class="pc ${c||''}">${t}</span>`,arr='<span class="ar">➡</span>';
-const PICS=[
- box('🎵曲A<br><b>7</b>','win')+'<span class="ar">VS</span>'+box('🎵曲B<br><b>3</b>')+'<div>大きい方の勝ち → 1点🏆</div>',
- box('🂠<br>山札','dk')+arr+box('🎵<br>×5')+'＋'+box('✨<br>×3','it')+'<div>🔄 引き直しは合わせて2枚</div>',
- ['🔢 曲順','📅 新しさ','⏱ 再生時間','🔤 曲名の長さ・文字'].map(t=>box(t,'it')).join('')+'<div>お題は毎回かわる</div>',
- box('曲の強さ<br><b>4</b>')+'×'+box('⭐シングル<br><b>1.5</b>','win')+'×'+box('✨アイテム<br><b>2</b>','it')+'＝'+box('<b>12</b>','win'),
- ['👀<br>お題を見る','✨<br>アイテム','🎵<br>曲を選ぶ','✅<br>決定'].map(t=>box(t)).join(arr)+'<div>1勝につき1点</div>'];
-const figure=p=>{const d=document.createElement('div');d.className='fig';d.innerHTML=PICS[p];$('c').prepend(d)};
-function tutorial(p){show(PAGES[p],[...(p<PAGES.length-1?[btn('次へ',()=>tutorial(p+1))]:[]),btn('← 戻る',p?()=>tutorial(p-1):home),btn('オンラインの最初へ',home)]);figure(p)}
-const show=(t,list=[])=>{hint(t);$('t').textContent=t;$('c').replaceChildren(...list)};
-const btn=(label,fn,cls)=>{const b=document.createElement('button');if(typeof label!=='object')b.textContent=label;else if(label.m)itemFace(b,label,cls);else face(b,label,label.full);if(typeof label!=='object'&&cls)b.className=cls;b.onclick=fn;return b};
+function history_(back){const l=readLog();ui(l.length?'過去の戦績（新しい順・50件まで）\n\n'+l.map(x=>`${x.d}\n${x.text}`).join('\n\n'):'まだ戦績はありません',[['← 戻る',back,'back']])}
+function ui(t,list){hint(t);$('info').innerHTML=P.map((p,i)=>`<span class="chip p${i}">${N[i].replace(/&/g,'&amp;').replace(/</g,'&lt;')}<em>${p.pt}</em></span>`).join('');$('t').textContent=t;
+ $('t').hidden=false;$('c').replaceChildren(...list.map(x=>mk(...x)))}
+function mk(label,fn,cls){const b=document.createElement('button');if(typeof label!=='object'){b.textContent=label;if(cls)b.className=cls}else if(label.m)itemFace(b,label,cls);else face(b,label);b.onclick=fn;return b}
+let cpu=0;
+let pass=(i,fn)=>cpu?fn():ui(`${N[i]}に端末を渡してください\n（ほかの人は画面を見ないでね）`,[[`${N[i]}です`,fn]]);
+const stop=()=>{clearInterval(clock);$('time').textContent=''};
+function menu(){stop();T=null;redo=null;cpu=0;P=[];N=[];L=null;const saved=loadL();ui('遊び方を選んでください',[['← 戻る',home,'back'],['👥 友だちと対戦（交代で）',()=>num('何人で遊ぶ？（11人以上はトーナメントのみ）',1,32,setup,menu)],['🤖 CPUと対戦',cpuSetup],['📜 過去の戦績',()=>history_(menu)],['📘 チュートリアル（遊び方）',()=>tutorial(0)],...(saved?[[`▶ リーグ戦を再開（${saved.names.length}人）`,()=>{L=saved;table()}]]:[])])}
+const build=b=>rare(A.flatMap((x,i)=>x.s.map((s,k)=>({s,a:x.a,i,n:k+1}))).filter(c=>!c.s.includes('インディーズ版')),b);
+function fresh(){const top=Math.max(...P.map(p=>p.pt));P.forEach(p=>p.boost=!sd&&set>2&&top-p.pt>=5);P.forEach(p=>Object.assign(p,{deck:build(p.boost),hand:[],items:[],buff:true,redraw:2}));rules=mix([...R.keys()]).slice(0,total());r=0}
+function num(label,min,max,go,prev){const e=document.createElement('input');e.type='number';e.inputMode='numeric';e.min=min;e.max=max;e.placeholder=`${min}〜${max}の数字`;
+ ui(label,[['決定',()=>{const v=Number(String(e.value||'').normalize('NFKC').trim());if(Number.isInteger(v)&&v>=min&&v<=max)return go(v);$('t').textContent=`${label}\n${min}〜${max}の数字を入力してね`}]]);$('c').prepend(mk('← 戻る',prev,'back'),e)}
+function setup(n){const box=Array.from({length:n},(_,i)=>{const e=document.createElement('input');e.placeholder=`プレイヤー${i+1}のニックネーム`;e.maxLength=10;e.value=names[i]||'';return e});
+ ui('ニックネームを入力してね',[['次へ',()=>{const used=[];names=box.map((e,i)=>{let v=(e.value||'').trim()||`プレイヤー${i+1}`;while(used.includes(v))v+=`(${i+1})`;used.push(v);return v});
+  const back=go=>['← 戻る',go,'back'];
+  const sets=(label,go,prev)=>num(label,1,10,k=>{redo=()=>sets(label,go,prev);go(k)},prev);
+  const single=prev=>sets('何セット戦う？',k=>{SETS=k;init(n)},prev);
+  const format=()=>ui('試合形式を選んでね',[back(()=>setup(n)),...(n>1&&n<=10?[['1試合で決める',()=>single(format)]]:[]),...(n<=10?[['リーグ戦（総当たり）',()=>size()]]:[]),['トーナメント戦（勝ち抜き）',()=>cupSize()]]);
+  const size=()=>num('リーグは何人で行う？（空きはCPU）',Math.max(2,n),10,m=>nodes(m-n),format);
+  const nodes=c=>{const m=n+c,days=m%2?m:m-1;num(`同じ相手と何回戦う？（1〜5）\n${m}人なら1回につき${days}節`,1,5,t=>sets(`全${t*days}節です。1試合は何セット？`,v=>startLeague(n,t,v,cpuLevels(c)),()=>nodes(c)),size)};
+  const cupSize=()=>ui('トーナメントの形式を選んでね',[back(format),...(n<=16?[['ノックアウト（4〜16人）',knockout]]:[]),['グループ＋ノックアウト（W杯方式）',worldCup]]);
+  const knockout=()=>num('何人で行う？（空きはCPU）',Math.max(4,n),16,m=>sets('1試合は何セット？',v=>startCup(n,v,cpuLevels(m-n)),knockout),cupSize);
+  const worldCup=()=>ui('参加枠を選んでね（空きはCPU）',[back(cupSize),...[8,16,32].filter(m=>m>=n).map(m=>[`${m}人（${m/4}組）`,()=>sets('1試合は何セット？',v=>startWC(n,v,m),worldCup)])]);
+  format()}],]);$('c').prepend(mk('← 戻る',menu,'back'),...box)}
+let L=null,redo=null;
+const KEY='spitz-league';
+let saveL=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}};
+let loadL=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));return v&&!v.champ?v:null}catch(e){return null}};
+function pairs(n){const a=[...Array(n).keys()];if(n%2)a.push(-1);const m=a.length,out=[];for(let t=0;t<m-1;t++){for(let i=0;i<m/2;i++)if(a[i]>=0&&a[m-1-i]>=0)out.push([a[i],a[m-1-i]]);a.splice(1,0,a.pop())}return out}
+const cpuLevels=c=>mix(Array.from({length:c},(_,i)=>i%5+1));
+function startLeague(n,total,sets,levels=[]){T=null;cpu=0;const all=names.slice(0,n).concat(levels.map((lv,i)=>`CPU${i+1} Lv${lv}`));L={names:all,cpu:Array(n).fill(0).concat(levels),total,sets,k:0,rows:all.map(()=>({w:0,d:0,l:0,f:0,a:0}))};saveL();table()}
+function standings(rows,title){const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'),d=document.createElement('div');d.className='standings';
+ d.innerHTML=`${title?`<h4>${title}</h4>`:''}<table><tr>${['順位','名前','勝点','勝','分','敗','得失','得点'].map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${[r.rank,e(r.name),r.pts,r.w,r.d,r.l,(r.gd>0?'+':'')+r.gd,r.f].map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table>`;
+ $('c').prepend(d)}
+const dayInfo=()=>{const n=L.names.length;return {per:Math.floor(n/2),days:L.total*(n%2?n:n-1)}};
+function table(){stop();while(cpuPair())autoMatch();cpu=0;P=[];N=[];sd=null;const S=pairs(L.names.length),end=L.k>=L.total*S.length;
+ const R2=L.rows.map((x,i)=>({...x,name:L.names[i],pts:x.w*3+x.d,gd:x.f-x.a})).sort((x,y)=>y.pts-x.pts||y.gd-x.gd||y.f-x.f);
+ const same=(x,y)=>x.pts===y.pts&&x.gd===y.gd&&x.f===y.f;
+ R2.forEach(x=>x.rank=R2.findIndex(y=>same(x,y))+1);
+ if(end){const top=R2.filter(x=>same(x,R2[0])).map(x=>L.names.indexOf(x.name));
+  if(!L.champ){L.champ=top.map(i=>L.names[i]);saveL();logResult(`リーグ戦（${L.names.length}人・${dayInfo().days}節）：${L.champ.length>1?'引き分け':'優勝'} ${L.champ.join('・')} / ${R2.map(x=>`${x.name} 勝点${x.pts}`).join('、')}`)}
+  return ui(`🏆 ${L.champ.length>1?'引き分け':'優勝'}：${L.champ.join('・')}\n最終順位`,[['最初の画面へ',menu]]),standings(R2)}
+ const [a,b]=S[L.k%S.length];
+ ui(`${L.last?L.last+'\n':''}順位表（全${dayInfo().days}節）\n次は第${Math.floor(L.k/dayInfo().per)+1}節 ${L.k%dayInfo().per+1}/${dayInfo().per}試合目\n${L.names[a]} 対 ${L.names[b]}`,[['試合を始める',playMatch],['中断して最初の画面へ',menu]]);standings(R2);backToSets()}
+function backToSets(){if(redo&&L&&L.k===0)$('c').prepend(mk('← 戻る',()=>{try{localStorage.removeItem(KEY)}catch(e){}L=null;redo()},'back'))}
+let T=null;
+function startCup(n,sets,levels=[],wc=false){L=null;cpu=0;const all=mix(names.slice(0,n).map(name=>({name,lv:0})).concat(levels.map((lv,i)=>({name:`CPU${i+1} Lv${lv}`,lv}))));T={names:all.map(e=>e.name),cpu:all.map(e=>e.lv),sets,round:1,k:0,next:[],log:[],wc,third:[],g:null};if(wc){groupInit();return groupScreen()}T.queue=T.names.map((_,i)=>i);T.rounds=[T.queue.slice()];cup()}
+function startWC(n,sets,size){startCup(n,sets,cpuLevels(size-n),true)}
+function groupInit(){const ids=T.names.map((_,i)=>i),groups=[];for(let i=0;i<ids.length;i+=4)groups.push(ids.slice(i,i+4));
+ const ms=[];for(let day=0;day<3;day++)groups.forEach((g,gi)=>pairs(4).slice(day*2,day*2+2).forEach(([x,y])=>ms.push([g[x],g[y],gi])));
+ T.g={groups,ms,k:0,rows:ids.map(()=>({w:0,d:0,l:0,f:0,a:0,lot:Math.random()}))}}
+const gname=i=>'ABCDEFGH'[i]+'組';
+function groupRank(gi){const R2=T.g.groups[gi].map(id=>{const x=T.g.rows[id];return {...x,id,name:T.names[id],pts:x.w*3+x.d,gd:x.f-x.a}}).sort((x,y)=>y.pts-x.pts||y.gd-x.gd||y.f-x.f||x.lot-y.lot);R2.forEach((x,i)=>x.rank=i+1);return R2}
+function groupRecord(ids,pts){ids.forEach((id,i)=>{const x=T.g.rows[id],f=pts[i],a=pts[1-i];x.f+=f;x.a+=a;x[f>a?'w':f<a?'l':'d']++});T.g.k++}
+function groupScreen(){stop();const G=T.g;while(G.k<G.ms.length&&T.cpu[G.ms[G.k][0]]&&T.cpu[G.ms[G.k][1]]){const [a,b]=G.ms[G.k];duel([T.cpu[a],T.cpu[b]],T.sets);groupRecord([a,b],[P[0].pt,P[1].pt])}
+ cpu=0;P=[];N=[];sd=null;const tables=()=>{for(let i=G.groups.length-1;i>=0;i--)standings(groupRank(i),gname(i))};
+ if(G.k>=G.ms.length)return ui('グループリーグ終了！各組の上位2人が決勝トーナメントへ',[['決勝トーナメントへ',()=>{const q=G.groups.map((_,i)=>groupRank(i).map(x=>x.id)),top=[],bottom=[];
+   for(let i=0;i<q.length;i+=2){top.push(q[i][0],q[i+1][1]);bottom.push(q[i+1][0],q[i][1])}
+   T.g=null;T.queue=top.concat(bottom);T.rounds=[T.queue.slice()];cup()}]]),tables();
+ const [a,b,gi]=G.ms[G.k];
+ ui(`グループリーグ ${G.k+1}/${G.ms.length}試合目（${gname(gi)}）\n次の試合：${T.names[a]} 対 ${T.names[b]}`,[['試合を始める',()=>{T.swap=!!T.cpu[a];const m=T.swap?[b,a]:[a,b];cpu=T.cpu[m[1]];N=m.map(i=>T.names[i]);P=[{pt:0},{pt:0}];SETS=T.sets;set=1;sd=null;startSet()}],['やめて最初の画面へ',menu]]);tables()}
+function bracket(){const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'),sizes=[T.rounds[0].length];while(sizes[sizes.length-1]>1)sizes.push(Math.ceil(sizes[sizes.length-1]/2));
+ const d=document.createElement('div');d.className='cup';
+ d.innerHTML=sizes.map((size,r)=>{const q=T.rounds[r]||[],last=r===sizes.length-1,cur=r===T.rounds.length-1,won=i=>(T.rounds[r+1]||(cur?T.next:[])).includes(i),step=last?1:2,out=[];
+  for(let i=0;i<size;i+=step){const slot=j=>{const id=q[j];return `<p class="${id===undefined?'':won(id)||last?'w':(T.rounds[r+1]||(cur&&j<T.k))?'l':''}">${id===undefined?'？':e(T.names[id])}</p>`};
+   out.push(`<div class="m${cur&&!last&&i===T.k?' now':''}">${slot(i)}${step===2?(i+1<size?slot(i+1):'<p class="bye">不戦勝</p>'):''}</div>`)}
+  return `<div class="col"><h4>${last?'優勝':size===2?'決勝':size<=4?'準決勝':`${r+1}回戦`}</h4>${out.join('')}</div>`}).join('');
+ $('c').prepend(d)}
+function cup(){stop();cpu=0;P=[];N=[];sd=null;const nm=i=>T.names[i];
+ if(T.k>=T.queue.length){T.queue=T.next;T.next=[];T.k=0;T.round++;T.rounds.push(T.queue.slice())}
+ if(T.queue.length===1&&!T.logged){T.logged=true;logResult(`トーナメント（${T.names.length}人）：優勝 ${nm(T.queue[0])} / ${T.log.join('、')}`)}
+ if(T.queue.length===1)return ui(`🏆 トーナメント優勝：${nm(T.queue[0])}\n\n${T.log.slice(-8).join('\n')}`,[['最初の画面へ',menu]]),bracket();
+ if(T.k===T.queue.length-1){const i=T.queue[T.k];T.next.push(i);T.k++;T.log.push(`${T.round}回戦：${nm(i)} は不戦勝`);return cup()}
+ T.isThird=T.wc&&T.queue.length===2&&T.third.length===2&&!T.thirdDone;
+ const [a,b]=T.isThird?T.third:T.queue.slice(T.k,T.k+2),m=T.queue.length,label=T.isThird?'3位決定戦':m===2?'決勝':m<=4?'準決勝':`${T.round}回戦`;
+ if(T.cpu[a]&&T.cpu[b]){duel([T.cpu[a],T.cpu[b]],T.sets);const x=P[0].pt,y=P[1].pt;return advance(x===y?Math.random()*2|0:x>y?0:1,x===y)}
+ ui(`${T.log.length?T.log[T.log.length-1]+'\n\n':''}${label}の組み合わせ\n次の試合：${nm(a)} 対 ${nm(b)}`,[['試合を始める',()=>{T.swap=!!T.cpu[a];const m=T.swap?[b,a]:[a,b];cpu=T.cpu[m[1]];N=m.map(nm);P=[{pt:0},{pt:0}];SETS=T.sets;set=1;sd=null;startSet()}],['やめて最初の画面へ',menu]]);bracket()}
+function advance(w,lot){if(T.isThird){T.thirdDone=true;T.log.push(`3位決定戦：${T.names[T.third[w]]} が3位${lot?'（抽選）':''}`);return cup()}
+ const two=T.queue.slice(T.k,T.k+2);if(T.queue.length===4)T.third.push(two[1-w]);T.next.push(two[w]);T.log.push(`${T.round}回戦：${T.names[two[w]]} が ${T.names[two[1-w]]} に勝利${lot?'（抽選）':''}`);T.k+=2;cup()}
+const cpuPair=()=>{const S=pairs(L.names.length);return L.k<L.total*S.length&&S[L.k%S.length].every(i=>(L.cpu||[])[i])};
+function duel(lv,n){P=[{pt:0},{pt:0}];sd=null;
+ for(set=1;set<=n;set++){fresh();P.forEach(p=>{p.hand=p.deck.splice(-5);p.items=draw3()});
+  for(r=0;r<5;r++){const first=Math.random()<.5?0:1,x=[];x[first]=cpuPlay(null,first,lv[first]);x[1-first]=cpuPlay(x[first],1-first,lv[1-first]);
+   const v=x.map(power);if(v[0]!==v[1])P[v[0]>v[1]?0:1].pt++}}}
+function autoMatch(){const m=pairs(L.names.length)[L.k%pairs(L.names.length).length];L.cur=m.slice();duel(m.map(i=>L.cpu[i]),L.sets);record(true)}
+function playMatch(){const S=pairs(L.names.length),lv=L.cpu||[];let m=S[L.k%S.length].slice();if(lv[m[0]])m.reverse();
+ L.cur=m;cpu=lv[m[1]]||0;N=m.map(i=>L.names[i]);P=[{pt:0},{pt:0}];SETS=L.sets;set=1;sd=null;startSet()}
+function record(auto){const S=pairs(L.names.length),m=L.cur||S[L.k%S.length];
+ m.forEach((id,i)=>{const x=L.rows[id],f=P[i].pt,a=P[1-i].pt;x.f+=f;x.a+=a;x[f>a?'w':f<a?'l':'d']++});L.last=P[0].pt===P[1].pt?`前の試合：${L.names[m[0]]} と ${L.names[m[1]]} は引き分け（勝点1ずつ）`:`前の試合：${L.names[m[P[0].pt>P[1].pt?0:1]]} の勝ち（勝点3）`;L.cur=null;L.k++;saveL();if(!auto)table()}
+function init(n){L=null;T=null;N=names.slice(0,n);P=N.map(()=>({pt:0}));set=1;sd=null;startSet()}
+function cpuSetup(){const e=document.createElement('input');e.placeholder='あなたのニックネーム';e.maxLength=10;e.value=names[0]||'';
+ const level=name=>ui('CPUの強さを選んでね',[['← 戻る',cpuSetup,'back'],...['よわい','ふつう','つよい','かなり強い','めちゃ強い'].map((t,k)=>[`レベル${k+1}：${t}`,()=>sets(name,k+1)])]);
+ const sets=(name,lv)=>num('何セット戦う？',1,10,k=>{redo=()=>sets(name,lv);cpu=lv;SETS=k;L=null;N=[name,`CPU Lv${lv}`];P=[{pt:0},{pt:0}];set=1;sd=null;startSet()},()=>level(name));
+ ui('ニックネームを入力してね',[['次へ',()=>{const name=(e.value||'').trim()||'あなた';names[0]=name;level(name)}]]);$('c').prepend(mk('← 戻る',menu,'back'),e)}
+function dealCpu(h,n){const p=P[1];p.hand=p.deck.splice(-h);p.items=[];while(p.items.length<n)p.items.push(item(p.items,p.boost))}
+function cpuPlay(you,who=1,lv=cpu){const p=P[who],rnd=a=>a[Math.random()*a.length|0];
+ const extra=p.items.find(t=>t.extra&&!t.drawn);if(extra)takeExtra(p,extra);
+ const usable=p.items.filter(t=>!t.peek&&!locked(t)&&(!t.ok||t.ok(p.hand)));
+ const all=p.hand.flatMap(c=>[null,...usable].flatMap(item=>(p.buff?[false,true]:[false]).map(on=>({c,item,on}))));
+ const cost=o=>(o.item?o.item.m:0)+(o.on?1:0),best=a=>a.reduce((m,o)=>power(o)>power(m)||(power(o)===power(m)&&cost(o)<cost(m))?o:m);
+ const plain={c:rnd(p.hand),item:null,on:false},top=best(all.filter(o=>!o.on||r===total()-1));
+ let pick=plain;
+ if(lv===2&&Math.random()<.5)pick=best(all.filter(o=>o.c===plain.c&&!o.on));
+ else if(lv===3&&Math.random()<.6)pick=top;
+ else if(lv===4)pick=top;
+ else if(lv===5){const t=you?power(you):-Infinity,win=all.filter(o=>power(o)>t);
+  if(!you)pick=top;
+  else if(win.length)pick=win.reduce((m,o)=>cost(o)<cost(m)||(cost(o)===cost(m)&&power(o)<power(m))?o:m);
+  else{const low=all.filter(o=>!o.item&&!o.on);pick=low.reduce((m,o)=>power(o)<power(m)?o:m)}}
+ p.hand.splice(p.hand.indexOf(pick.c),1);if(pick.item)p.items.splice(p.items.indexOf(pick.item),1);if(pick.on)p.buff=false;return pick}
+function startSet(){fresh();if(cpu)dealCpu(5,3);pass(0,()=>draw(0));if(set===1&&!L&&redo)$('c').prepend(mk('← 戻る',redo,'back'))}
+function sudden(top){sd=top;fresh();P.forEach(p=>p.redraw=0);if(cpu)dealCpu(3,1);ui(`サドンデス！\n${top.map(i=>N[i]).join('・')}\n曲カード3枚とアイテムカード1枚を引いて、1回だけ勝負します`,[['始める',()=>pass(top[0],()=>draw(top[0]))]])}
+function draw(i,swap){const p=P[i];
+ if(p.hand.length<(sd?3:5))return ui(`${p.boost?'🔥逆転チャンス！レアカードが出やすい\n':''}${N[i]}：山札からカードを引こう（${p.hand.length}/${sd?3:5}）`,[[`山札から引く（残り${p.deck.length}枚）`,()=>{const c=p.deck.pop();c.fresh=true;p.hand.push(c);draw(i)},'deck'],...p.hand.map(c=>[c,null])]);
+ if(p.items.length<(sd?1:3))return ui(`${N[i]}：アイテムカードを引こう（${p.items.length}/${sd?1:3}）`,[['アイテム山札から引く',()=>{p.items.push(Object.assign(item(p.items,p.boost),{fresh:true}));draw(i)},'deck'],...p.items.map(t=>[t,null])]);
+ ui(`${N[i]}の手札\n${swap?'戻すカードを選んでね':''}`,[...p.hand.map((c,k)=>[c,()=>{if(swap!==true)return;sure('このカードを引き直す？',c,()=>{p.hand[k]=Object.assign(p.deck.pop(),{fresh:true});p.redraw--;draw(i)},()=>draw(i,true))}]),
+ ...(p.redraw&&!swap?[[`🔄 曲カードを引き直す（合わせてあと${p.redraw}枚）`,()=>draw(i,true)]]:[]),['アイテムカード',null,'head'],...p.items.map((t,k)=>[t,swap==='item'?()=>sure('このアイテムを引き直す？',t,()=>{p.items[k]=Object.assign(item(p.items,p.boost),{fresh:true});p.redraw--;draw(i)},()=>draw(i,'item')):null]),
+ ...(p.redraw&&!swap?[[`🔄 アイテムカードを引き直す（合わせてあと${p.redraw}枚）`,()=>draw(i,'item')]]:[]),...(swap?[['引き直しをやめる',()=>draw(i)]]:[]),['🔍 引いたカードの詳細を見る',()=>details(i,()=>draw(i))],['手札を確定',()=>!cpu&&ids().indexOf(i)<ids().length-1?pass(ids()[ids().indexOf(i)+1],()=>draw(ids()[ids().indexOf(i)+1])):round()]])}
+const now=()=>`${set}/${r}`,locked=t=>t.lock===now();
+function takeExtra(p,t){const got=Object.assign(item(p.items,p.boost),{fresh:true});p.items.push(got);Object.assign(t,{drawn:true,lock:now(),need:'追加は使用済み。次の勝負以降に1.8倍として使える'});return got}
+function round(){if(r===0)ids().forEach(i=>giveMedley(P[i].hand,P[i].items,{has:t=>t.auto,card:()=>({...ITEMS.find(t=>t.auto),fresh:true})}));const m=ids(),order=cpu?[0,1]:m.map((_,k)=>m[(r+k)%m.length]),x=[];
+ const turn=k=>{if(k===order.length&&!x.some(Boolean))return ui('全員時間切れ',[['次へ',next]]);
+  if(k===order.length)return who=null,ui(cpu?'CPUもカードを選びました':'準備OK！みんなで画面を見てね',[['オープン！',()=>show(x)]]);const i=order[k];
+  if(cpu&&i===1){x[1]=cpuPlay(x[0]);return turn(k+1)}
+  pass(i,()=>{let on=false,use=null;const view=()=>ui(`${sd?'サドンデス':`第${set}セット ${r+1}/5`}　${N[i]}の番\nお題：${R[rules[r]][0]}`,
+   [['曲カード（押すと出す）',null,'head'],['🔍 手札の曲の詳細を見る',()=>details(i,view)],...P[i].hand.map((c,j)=>[c,()=>sure(`この曲で勝負する？${use?`\n使うアイテム：${use.t}`:''}${on?'\nパワーアップも使う':''}`,c,()=>{stop();const item=use&&(!use.ok||use.ok(P[i].hand))?use:null;if(item)P[i].items.splice(P[i].items.indexOf(item),1);x[i]={c:P[i].hand.splice(j,1)[0],on,item};if(on)P[i].buff=false;turn(k+1)},view)]),
+   ['アイテムカード（使うなら先に押す）',null,'head'],...P[i].items.map(t=>{const can=!locked(t)&&(!t.ok||t.ok(P[i].hand));return [t,()=>{if(t.extra&&!t.drawn)return ui('おかわりカードの使い方を選んでね',[[t,null],['アイテムカードを1枚もらう',()=>{const got=takeExtra(P[i],t);if(use===t)use=null;ui('アイテムカードを1枚もらいました',[[got,null],['曲選びへ',view]])}],[use===t?'1.8倍に使うのをやめる':'この勝負で1.8倍に使う',()=>{use=use===t?null:t;view()}],['戻る',view]]);if(locked(t))return;if(t.peek)return peek(t);if(can){use=use===t?null:t;view()}},!can?'no':use===t?'sel':'']}),
+   ...(P[i].buff?[[`⚡ パワーアップ ${rules[r]===5?'+30秒':'+3'}（1回）${on?'使用中':''}`,()=>{on=!on;view()},on?'sel':'']]:[])]);
+   const peek=t=>ui('のぞくカードを選んでね',[...m.filter(j=>j!==i).flatMap(j=>P[j].hand.map((c,k)=>[`${N[j]}のカード ${k+1}`,()=>{P[i].items.splice(P[i].items.indexOf(t),1);
+     ui(`${N[j]}の手札の1枚\n今のお題での強さ：${power({c,on:false,item:null})}`,[['戻る',view]]);const b=mk(c);face(b,c,true);$('c').prepend(b)}])),['やめる',view]]);
+   view();const limit=Date.now()+LIMIT*1000,count=()=>{const left=Math.ceil((limit-Date.now())/1000);$('time').textContent=`⏱ 残り${left}秒`;
+    if(left<=0){stop();P[i].hand.splice(Math.random()*P[i].hand.length|0,1);m.forEach(j=>{if(j!==i)P[j].pt++});ui(`⏱ 時間切れ！\n${N[i]}以外の${sd?'サドンデス参加者':'全員'}に1点`,[['続ける',()=>turn(k+1)]])}};
+   count();clock=setInterval(count,200)})};
+ turn(0)}
+function show(x){last=x;const w=ids().filter(i=>x[i]);
+ const line=w.map(i=>`${N[i]}：「${x[i].c.s}」\n${x[i].c.a}・${x[i].c.n}曲目${x[i].on?(rules[r]===5?'　⚡+30秒':'　⚡+3'):''}`).join('\n\n');
+ const head=`お題：${R[rules[r]][0]}\n\n${line}`;
+ if(!w.length||(w.length===1&&ids().length===2))return end(head,[]);
+ const v=w.map(i=>power(x[i])),max=Math.max(...v),top=w.filter((_,k)=>v[k]===max);
+ end(`${head}\n\n強さ\n${w.map((i,k)=>`${N[i]} ${v[k]}${SINGLE.has(x[i].c.s)?' ⭐1.5倍':''}${x[i].item?` ＋【${x[i].item.t}】${x[i].item.m}倍`:''}`).join('\n')}`,top.length===w.length&&w.length>1?[]:top)}
+function end(head,w){w.forEach(i=>P[i].pt+=bonus());
+ ui(`お題：${R[rules[r]][0]}\n${w.length?'🏆 '+w.map(i=>N[i]).join('・')+' の勝ち！（+1点）':'引き分け（加点なし）'}`,[['次へ',next]]);
+ const played=ids().filter(i=>last[i]);
+ $('c').prepend(...played.map(i=>{const b=document.createElement('button');face(b,last[i].c,true);return b}));
+ $('c').prepend(board(played.map(i=>({name:N[i],o:last[i],v:power(last[i]),win:w.includes(i)}))))}
+function next(){if(++r<total())return round();
+ if(!sd&&set<SETS){set++;return ui(`第${set-1}セット終了！`,[[`第${set}セットへ`,startSet]])}
+ if(T&&T.g){const m=T.g.ms[T.g.k].slice(0,2),pts=[P[0].pt,P[1].pt];if(T.swap)pts.reverse();groupRecord(m,pts);return groupScreen()}
+ if(T){const a=P[0].pt,b=P[1].pt;if(a===b&&!sd)return sudden([0,1]);const w=a===b?Math.random()*2|0:a>b?0:1;return advance(T.swap?1-w:w,a===b)}
+ if(L&&!sd)return record();
+ const m=ids(),max=Math.max(...m.map(i=>P[i].pt)),top=m.filter(i=>P[i].pt===max);
+ if(top.length>1&&!sd)return sudden(top);
+ if(L){L.champ=top.map(i=>N[i]);saveL();return table()}
+ logResult(`${cpu?'CPU対戦':'対戦'}：${N.map((n,i)=>`${n} ${P[i].pt}点`).join(' / ')}（優勝 ${top.map(i=>N[i]).join('・')}）`);
+ ui(`🏆 ${top.map(i=>N[i]).join('・')}の${top.length>1?'同時':''}優勝！`,[['もう一度遊ぶ',menu]])}
+function home(){stop();P=[];N=[];ui('どちらで遊ぶ？',[['🎮 ノーマル対戦（1台で・CPU）',menu],['🌐 オンライン対戦（2〜10人）',()=>{location.href='online.html'}]])}
+const DB_URL='https://spitz-battle-default-rtdb.firebaseio.com';
+let who=null,me='',host='',oKey='',oId='',done=0,playing=false,busy=false,timer;
 const api=async(path,body)=>{const res=await fetch(`${DB_URL}/rooms/${path}.json`,body===undefined?{cache:'no-store'}:{method:'PUT',body:JSON.stringify(body)});if(!res.ok)throw new Error(res.status);return res.json()};
-const fail=go=>show('通信できませんでした。電波と設定を確認してね',[btn('もう一度',go),btn('最初へ',leave)]);
-const save=()=>{try{sessionStorage.setItem('spitz-on',JSON.stringify({room,my}))}catch(e){}};
-function leave(){clearTimeout(timer);try{sessionStorage.removeItem('spitz-on')}catch(e){}room=my=null;$('info').textContent='';home()}
-const field=(hint,type)=>{const e=document.createElement('input');e.placeholder=hint;if(type){e.type=type;e.inputMode='numeric'}else e.maxLength=20;return e};
-const val=e=>String(e.value||'').normalize('NFKC').trim();
-async function keyOf(word){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('spitz:'+word));return Array.from(new Uint8Array(h).slice(0,4),v=>v.toString(16).padStart(2,'0')).join('')}
-function home(){show('オンライン対戦',[btn('🏠 部屋を作る',()=>form(true)),btn('🚪 部屋に入る',()=>form(false)),btn('📘 チュートリアル',()=>tutorial(0)),btn('📜 過去の戦績',()=>history_(home)),btn('← 最初の画面へ',()=>{location.href='./'})])}
-function form(host){const name=field('ニックネーム'),word=field('合言葉'),n=field('何人部屋（2〜10）','number'),sets=field('何セット（1〜10）','number'),msg=host?'部屋を作る':'部屋に入る';
- const go=()=>{const nm=val(name).slice(0,10),w=val(word),num=Number(val(n)),st=Number(val(sets)),ok=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
-  if(!nm||!w||(host&&!(ok(num,2,10)&&ok(st,1,10)))){$('t').textContent=msg+'\nすべて入力してね（人数は2〜10、セットは1〜10）';return}
-  enter(host,nm,w,num,st)};
- show(msg,[name,word,...(host?[n,sets]:[]),btn(host?'この内容で作る':'入る',go),btn('← 戻る',home)])}
-async function enter(host,name,word,n,sets){show('接続中…');try{
- const key=await keyOf(word);let d=await api(key);
- const count=x=>Object.keys((x&&x.players)||{}).length;
- if(host){if(d&&!d.done&&Date.now()-d.created<6*3600e3)return show('その合言葉は使用中です。別の合言葉にしてね',[btn('戻る',()=>form(true))]);
-  const rules={};for(let k=0;k<sets;k++)rules['s'+k]=mix([...R.keys()]).slice(0,5);
-  await api(key,{n,sets,rules,created:{'.sv':'timestamp'}})}
- else{if(!d||!d.n)return show('その合言葉の部屋はありません',[btn('戻る',()=>form(false))]);
-  if(count(d)>=d.n)return show('この部屋は満員です',[btn('戻る',()=>form(false))])}
- const id='u'+Math.random().toString(36).slice(2,10);
- await api(`${key}/players/${id}`,{name,t:{'.sv':'timestamp'}});
- room=key;my={id,word,seen:0,set:-1,use:-1};save();wait()}catch(x){fail(()=>enter(host,name,word,n,sets))}}
-const card=(i,n)=>({s:A[i].s[n],a:A[i].a,i,n:n+1,ai:i,ni:n});
-function deal(s,b){const pool=rare(A.flatMap((d,i)=>d.s.map((t,n)=>({s:t,i,n}))),b).filter(c=>!c.s.includes('インディーズ版')),items=[];
- while(items.length<3){const w=ON.map(t=>b?t.w*BOOST[t.r]:t.w);let x=Math.random()*w.reduce((a,c)=>a+c,0);const k=w.findIndex(v=>(x-=v)<0);if(!items.includes(k))items.push(k)}
- const hand=pool.slice(-5);giveMedley(hand,items,{has:k=>ON[k].auto,card:()=>ON.findIndex(t=>t.auto)});
- Object.assign(my,{set:s,boost:b,hand:hand.map(c=>[c.i,c.n]),items,use:-1});save()}
-async function wait(){clearTimeout(timer);let d;try{d=await api(room)}catch(x){return fail(wait)}
- if(!d||!d.players)return show('部屋がなくなりました',[btn('最初へ',leave)]);
- const later=()=>{timer=setTimeout(wait,2000)};
- const ids=Object.keys(d.players).sort((a,b)=>d.players[a].t-d.players[b].t||a.localeCompare(b)).slice(0,d.n);
- if(!ids.includes(my.id))return show('この部屋は満員です',[btn('最初へ',leave)]);
- const names=ids.map(i=>d.players[i].name);
- if(ids.length<d.n){later();return show(`合言葉「${my.word}」\nメンバーを待っています（${ids.length}/${d.n}人）\n${names.join('、')}`,[btn('退出する（最初へ）',leave)])}
- const total=d.sets*5,pt=ids.map(()=>0),picks=d.picks||{};
- const judge=k=>{const s=Math.floor(k/5);r=k%5;rules=d.rules['s'+s];const q=picks[`s${s}r${r}`]||{};
-  if(!ids.every(i=>q[i]))return {q};
-  const x=ids.map(i=>({c:card(q[i].i,q[i].n),item:q[i].item>=0?ON[q[i].item]:null})),v=x.map(power),max=Math.max(...v),top=v.map((y,j)=>y===max?j:-1).filter(j=>j>=0);
-  return {q,x,v,w:top.length===ids.length?[]:top}};
- const add=(w,k)=>w.forEach(j=>pt[j]+=1);
- for(let k=0;k<my.seen;k++){const g=judge(k);if(g.w)add(g.w,k)}
- const score=()=>$('info').textContent=names.map((n,j)=>`${n} ${pt[j]}点`).join(' ／ ');score();
- const k=my.seen;
- if(k>=total){const max=Math.max(...pt),top=names.filter((n,j)=>pt[j]===max);if(!d.done)api(room+'/done',true).catch(()=>{});
-  if(!my.logged){my.logged=true;save();logResult(`オンライン：${names.map((n,j)=>`${n} ${pt[j]}点`).join(' / ')}（優勝 ${top.join('・')}）`)}
-  return show(`🏆 ${top.join('・')}の${top.length>1?'同時':''}優勝！`,[btn('最初の画面へ',leave)])}
- const s=Math.floor(k/5);if(my.set!==s)deal(s,s>=2&&Math.max(...pt)-pt[ids.indexOf(my.id)]>=5);
- const g=judge(k),title=`第${s+1}/${d.sets}セット 第${r+1}戦\nお題：${R[rules[r]][0]}`;
- if(g.x){add(g.w,k);score();return show(`${title}\n${g.w.length?'🏆 '+g.w.map(j=>names[j]).join('・')+' の勝ち！（+1点）':'引き分け（加点なし）'}`,[board(names.map((n,j)=>({name:n,o:g.x[j],v:g.v[j],win:g.w.includes(j)}))),...g.x.map(o=>btn({...o.c,full:true})),btn('次へ',()=>{my.seen++;save();wait()})])}
- if(g.q[my.id]){later();const left=ids.filter(i=>!g.q[i]).map(i=>d.players[i].name);return show(`${title}\n\n${left.join('、')}を待っています…`,[btn('退出する（最初へ）',leave)])}
- pick(k,title)}
-function pick(k,title){const hand=my.hand.map(([i,n])=>card(i,n));
- show((my.boost?'🔥逆転チャンス！\n':'')+title+'\nアイテム（任意）を選んでから曲を押してね',[...hand.map((c,j)=>btn(c,()=>confirmPick(k,title,c,j))),
-  ...my.items.map(id=>{const t=ON[id],can=!t.ok||t.ok(hand);return btn({...t},()=>{if(can){my.use=my.use===id?-1:id;pick(k,title)}},!can?'no':my.use===id?'sel':'')})])}
-function confirmPick(k,title,c,j){const hand=my.hand.map(([i,n])=>card(i,n)),t=ON[my.use],item=t&&(!t.ok||t.ok(hand))?my.use:-1;
- show(`この曲で勝負する？${item>=0?'\nアイテム：'+ON[item].t:''}`,[btn(c),btn('決定',async()=>{show('送信中…');try{await api(`${room}/picks/s${Math.floor(k/5)}r${k%5}/${my.id}`,{i:c.ai,n:c.ni,item})}catch(x){return fail(wait)}
-  my.hand.splice(j,1);if(item>=0)my.items.splice(my.items.indexOf(item),1);my.use=-1;save();wait()}),btn('戻る',()=>pick(k,title))])}
-try{const v=JSON.parse(sessionStorage.getItem('spitz-on'));if(v){room=v.room;my=v.my}}catch(e){}
-if(my)wait();else home();
+const wrap=f=>(...a)=>{who=null;return f(...a)};
+pass=(i,fn)=>{who=i;fn()};end=wrap(end);next=wrap(next);table=wrap(table);cup=wrap(cup);groupScreen=wrap(groupScreen);sudden=wrap(sudden);saveL=()=>{};loadL=()=>null;
+const leave=()=>{try{sessionStorage.removeItem('spitz-on')}catch(e){}location.href='./'};
+const actor=()=>who===null?host:N[who];
+function render(){const mine=actor()===me,hide=!mine&&who!==null;$('c').hidden=hide;$('t').hidden=hide;
+ $('w').textContent=mine?(who===null?'':'あなたの番です'):who===null?`${host}さんの操作を待っています`:`${actor()}さんが操作中…`}
+const apply=i=>{const b=$('c').querySelectorAll('button')[i];done++;if(b&&b.onclick)b.onclick();render()};
+async function poll(){clearTimeout(timer);try{let v;while(!busy&&(v=await api(`${oKey}/log/a${done}`))!==null&&!busy)apply(v)}catch(e){$('w').textContent='通信できません。再接続中…'}timer=setTimeout(poll,1500)}
+$('c').addEventListener('click',async e=>{const b=e.target.closest('button');if(!playing||!b)return;e.stopPropagation();
+ if(b.onclick===leave)return leave();if(!b.onclick||busy||actor()!==me)return;
+ busy=true;const i=[...$('c').querySelectorAll('button')].indexOf(b),n=done;
+ try{await api(`${oKey}/log/a${n}`,i);if(done===n)apply(i)}catch(x){$('w').textContent='送信できませんでした。もう一度押してください'}busy=false},true);
+const seeded=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function begin(d,all){const c=d.cfg;names=all;host=all[0];playing=true;Math.random=seeded(c.seed);menu=leave;
+ if(c.type==='one'){SETS=c.sets;init(c.n)}else if(c.type==='league')startLeague(c.n,c.meet,c.sets);else startCup(c.n,c.sets,[],c.type==='wc');
+ render();poll()}
+async function lobby(){clearTimeout(timer);let d;try{d=await api(oKey)}catch(x){timer=setTimeout(lobby,3000);return}
+ if(!d||!d.cfg)return ui('部屋がありません',[['最初へ',leave]]);
+ const ids=Object.keys(d.players||{}).sort((a,b)=>d.players[a].t-d.players[b].t||a.localeCompare(b)).slice(0,d.cfg.n),all=[];
+ ids.forEach(i=>{let v=d.players[i].name,k=2;while(all.includes(v))v=d.players[i].name+k++;all.push(v)});
+ if(!ids.includes(oId))return ui('この部屋は満員です',[['最初へ',leave]]);
+ me=all[ids.indexOf(oId)];
+ if(ids.length<d.cfg.n){timer=setTimeout(lobby,2000);return ui(`メンバーを待っています（${ids.length}/${d.cfg.n}人）\n${all.join('、')}`,[['退出する',leave]])}
+ begin(d,all)}
+const input=(hint,max)=>{const e=document.createElement('input');e.placeholder=hint;e.maxLength=max;return e};
+function oHome(){P=[];N=[];ui('オンライン対戦',[['🏠 部屋を作る',()=>form(true)],['🚪 部屋に入る',()=>form(false)],['📘 チュートリアル',()=>tutorial(0)],['📜 過去の戦績',()=>history_(oHome)],['← 最初の画面へ',leave]])}
+function form(isHost){const a=input('ニックネーム',10),w=input('合言葉',20);
+ ui(isHost?'部屋を作る':'部屋に入る',[['次へ',()=>{const name=a.value.trim(),word=w.value.normalize('NFKC').trim();if(!name||!word){$('t').textContent='ニックネームと合言葉を入力してね';return}
+  if(isHost)format(name,word);else join(name,word)}],['← 戻る',oHome]]);$('c').prepend(a,w)}
+function format(name,word){const back=()=>format(name,word);
+ const people=(min,max,go)=>num('何人部屋？',min,max,n=>num('何セット？',1,10,sets=>go(n,sets),back),back),make=cfg=>create(name,word,cfg);
+ ui('試合形式を選んでね',[['1試合で決める（2〜10人）',()=>people(2,10,(n,sets)=>make({type:'one',n,sets}))],
+  ['リーグ戦（2〜10人）',()=>people(2,10,(n,sets)=>num('同じ相手と何回戦う？（1〜5）',1,5,meet=>make({type:'league',n,sets,meet}),back))],
+  ['トーナメント ノックアウト（4〜16人）',()=>people(4,16,(n,sets)=>make({type:'ko',n,sets}))],
+  ['トーナメント W杯方式（8・16・32人）',()=>ui('何人部屋？',[...[8,16,32].map(n=>[`${n}人`,()=>num('何セット？',1,10,sets=>make({type:'wc',n,sets}),back)]),['← 戻る',back]])],
+  ['← 戻る',oHome]])}
+async function keyOf(word){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('spitz2:'+word));return Array.from(new Uint8Array(h).slice(0,4),v=>v.toString(16).padStart(2,'0')).join('')}
+async function enter(name){oId='u'+Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>v.toString(36)).join('');await api(`${oKey}/players/${oId}`,{name,t:{'.sv':'timestamp'}});
+ try{sessionStorage.setItem('spitz-on',JSON.stringify({oKey,oId}))}catch(e){}lobby()}
+const fail=go=>ui('通信できませんでした。Firebaseのルールと電波を確認してね',[['もう一度',go],['最初へ',oHome]]);
+async function create(name,word,cfg){ui('接続中…',[]);try{oKey=await keyOf(word);const d=await api(oKey);
+ if(d&&d.cfg&&Date.now()-d.created<12*3600e3)return ui('その合言葉は使用中です。別の合言葉にしてね',[['戻る',()=>form(true)]]);
+ await api(oKey,{cfg:{...cfg,seed:crypto.getRandomValues(new Uint32Array(1))[0]|0},created:{'.sv':'timestamp'}});await enter(name)}catch(x){fail(()=>create(name,word,cfg))}}
+async function join(name,word){ui('接続中…',[]);try{oKey=await keyOf(word);const d=await api(oKey);
+ if(!d||!d.cfg)return ui('その合言葉の部屋はありません',[['戻る',()=>form(false)]]);
+ if(Object.keys(d.players||{}).length>=d.cfg.n)return ui('この部屋は満員です',[['戻る',()=>form(false)]]);await enter(name)}catch(x){fail(()=>join(name,word))}}
+menu=oHome;
+let saved=null;try{saved=JSON.parse(sessionStorage.getItem('spitz-on'))}catch(e){}
+if(saved){({oKey,oId}=saved);P=[];N=[];ui('再接続中…',[]);lobby()}else oHome();
 </script></body></html>
